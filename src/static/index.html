@@ -66,8 +66,8 @@
         const r = await fetch('/api/generate_image', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
         const data = await r.json();
         show('out-gen', data);
-        if (data.success && data.image_path) {
-          j('img-wrap').innerHTML = `<p>保存先: ${data.image_path}</p><img src="${data.image_path.replace(/^\.\//, '/')}">`;
+        if (data.success && data.image_url) {
+          j('img-wrap').innerHTML = `<p>保存先: ${data.image_path}</p><img src="${data.image_url}">`;
         }
       };
     </script>

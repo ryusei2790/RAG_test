@@ -2,11 +2,11 @@ import os
 import base64
 import time
 from io import BytesIO
-from flask import Blueprint, request, jsonify, current_app
+from flask import Blueprint, request, jsonify, current_app, send_from_directory
 from PIL import Image
 import logging
 
-from routes.rag_routes import init_rag_system, rag_system
+from src.routes.rag_routes import init_rag_system, rag_system
 
 from openai import OpenAI
 
@@ -25,6 +25,11 @@ def _openai_client():
         raise RuntimeError('OPENAI_API_KEY が設定されていません')
     client = OpenAI(api_key=api_key, base_url=base_url)
     return client
+
+
+@image_bp.route('/images/<path:filename>', methods=['GET'])
+def serve_generated_image(filename):
+    return send_from_directory(current_app.config['GENERATED_IMAGES_FOLDER'], filename)
 
 
 @image_bp.route('/generate_image', methods=['POST'])
@@ -59,7 +64,6 @@ def generate_image():
         model = current_app.config['OPENAI_MODEL']
 
         try:
-            # 新 API では gpt-image-1 を推奨。設定が dalle-3 の場合はフォールバック。
             resp = client.images.generate(
                 model=model,
                 prompt=enhanced_prompt,
@@ -77,20 +81,20 @@ def generate_image():
                 n=1,
             )
 
-        # base64 データ取得
         b64 = resp.data[0].b64_json
         img_bytes = base64.b64decode(b64)
         img = Image.open(BytesIO(img_bytes)).convert('RGB')
 
-        # 保存
         fname = f"gen_{int(time.time())}.png"
         path = os.path.join(current_app.config['GENERATED_IMAGES_FOLDER'], fname)
         img.save(path)
+        url = f"/api/images/{fname}"
 
         elapsed = time.time() - t0
         return jsonify({
             'success': True,
             'image_path': path,
+            'image_url': url,
             'original_prompt': prompt,
             'enhanced_prompt': enhanced_prompt,
             'rag_results': rag_results,

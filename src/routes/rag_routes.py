@@ -4,14 +4,11 @@ import uuid
 import tempfile
 from flask import Blueprint, request, jsonify, current_app
 from werkzeug.utils import secure_filename
-from PIL import Image
 
-# from models.rag_model import RAGSystem
-from models.rag_model import RAGSystem
+from src.models.rag_model import RAGSystem
 
 rag_bp = Blueprint('rag', __name__, url_prefix='/api/rag')
 
-# グローバル（開発用）。本番はアプリファクトリで注入推奨。
 rag_system: RAGSystem | None = None
 
 def init_rag_system():
@@ -172,6 +169,7 @@ def generate_enhanced_prompt():
 
 
 @rag_bp.route('/upload_sample_data', methods=['POST'])
+@rag_bp.route('/upload_sample', methods=['POST'])
 def upload_sample_data():
     try:
         init_rag_system()

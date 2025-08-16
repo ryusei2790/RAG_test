@@ -1,3 +1,90 @@
+# 自社専用レシピAPIサーバー (FastAPI + MongoDB)
+
+このプロジェクトは **FastAPI** を使って構築したバックエンドサーバーです。  
+楽天レシピAPIから複数のレシピを取得し、MongoDBに保存します。  
+フロントエンドからのリクエストに対して、保存されたレシピ情報（画像URL・タイトル・材料など）を返します。
+
+---
+
+## ディレクトリ構成
+
+project-root/
+│
+├── README.md
+├── requirements.txt
+├── venv/ # Python仮想環境 (任意)
+└── src/
+├── init.py # パッケージ認識用
+├── main.py # エントリーポイント (FastAPIアプリ起動)
+├── config.py # 設定情報 (APIキー・DB接続情報など)
+├── db.py # MongoDB接続処理
+├── recipe_service.py # 楽天レシピAPI呼び出し + DB保存処理
+└── models.py # Pydanticモデル定義
+
+yaml
+コピーする
+編集する
+
+---
+
+## 環境セットアップ
+
+1. **仮想環境を作成**
+   ```bash
+   python3 -m venv venv
+   source venv/bin/activate   # macOS / Linux
+   venv\Scripts\activate      # Windows
+依存ライブラリをインストール
+
+bash
+コピーする
+編集する
+pip install -r requirements.txt
+MongoDB を起動
+ローカルで mongodb://localhost:27017 が動いている必要があります。
+または MongoDB Atlas などのクラウドを利用してください。
+
+起動方法
+⚠️ 注意
+python src/main.py で実行すると ModuleNotFoundError: No module named 'src' が発生することがあります。
+正しくは -m オプションを付けて起動してください。
+
+正しい起動コマンド
+bash
+コピーする
+編集する
+# プロジェクトのルートディレクトリで実行
+python -m src.main
+開発用(Uvicornホットリロードあり)
+bash
+コピーする
+編集する
+uvicorn src.main:app --reload
+よくあるエラーと対処
+ModuleNotFoundError: No module named 'src'
+原因: python src/main.py で実行している。
+解決策:
+
+python -m src.main を使う
+
+PYTHONPATH を設定する
+
+src/__init__.py を置いてパッケージ認識させる
+
+API エンドポイント
+メソッド	パス	説明
+GET	/recipes	MongoDBから保存済みレシピ一覧を取得
+POST	/recipes	楽天レシピAPIから取得 → MongoDB保存
+
+今後の拡張予定
+レシピ検索条件の追加（カテゴリ、キーワードなど）
+
+レシピ画像のキャッシュ保存
+
+APIレスポンスのページング対応
+
+
+
 rag_image_ai/
 ├── src/
 │   ├── main.py                    # メインアプリケーション
@@ -144,3 +231,9 @@ click==8.2.1
 ## ライセンス
 
 [ライセンス情報（例: MIT License）]
+
+
+
+
+
+
